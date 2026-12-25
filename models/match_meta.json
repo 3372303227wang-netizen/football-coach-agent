@@ -58,13 +58,13 @@
     "test_season": "2026/27",
     "test_n": 160,
     "train_n": 1900,
-    "accuracy": 0.45,
-    "log_loss": 1.069,
-    "brier": 0.2128,
+    "accuracy": 0.456,
+    "log_loss": 1.081,
+    "brier": 0.2156,
     "odds_baseline_log_loss": 1.031,
     "odds_baseline_accuracy": 0.475,
     "home_win_rate_test": 0.431
   },
-  "trained_at": "2026-12-26T00:01:57.198059",
+  "trained_at": "2026-12-25T16:03:35.798231",
   "notes": "Features are computed from matches strictly before kick-off (no odds used)."
 }

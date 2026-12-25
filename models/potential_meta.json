@@ -57,8 +57,8 @@
     "test_transition": "2024/25->2025/26",
     "test_n": 222,
     "train_n": 324,
-    "mae": 41.03,
-    "rmse": 50.69,
+    "mae": 41.47,
+    "rmse": 50.91,
     "spearman": 0.331,
     "blend_weights": {
       "xgboost": 0.6,
@@ -69,6 +69,6 @@
     "y_mean": 87.6,
     "target_transform": "log1p"
   },
-  "trained_at": "2026-12-26T00:01:54.355780",
+  "trained_at": "2026-12-25T16:03:34.806128",
   "notes": "Training pairs cover players still registered in the 2026/27 FPL player pool."
 }
