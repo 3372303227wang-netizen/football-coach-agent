@@ -78,15 +78,33 @@ FPL_NAME_TO_CANON = {
     "Liverpool": "Liverpool",
 }
 
+MIN_SEASON_START = 2021
+
+
+def _season_start(today: pd.Timestamp | None = None) -> int:
+    """Season start year; a season begins in August."""
+    today = today or pd.Timestamp.today()
+    return today.year if today.month >= 8 else today.year - 1
+
+
+def season_label(start_year: int) -> str:
+    return f"{start_year}/{str(start_year + 1)[-2:]}"
+
+
+def current_season_label() -> str:
+    """The season currently in progress (e.g. '2026/27')."""
+    return season_label(max(_season_start(), MIN_SEASON_START))
+
+
+def _season_codes() -> list[str]:
+    start = max(_season_start(), MIN_SEASON_START)
+    return [f"{str(y)[-2:]}{str(y + 1)[-2:]}" for y in range(MIN_SEASON_START, start + 1)]
+
+
+SEASON_CODES = _season_codes()
 SEASON_LABEL = {
-    "2122": "2021/22",
-    "2223": "2022/23",
-    "2324": "2023/24",
-    "2425": "2024/25",
-    "2526": "2025/26",
-    "2627": "2026/27",
+    code: season_label(2000 + int(code[:2])) for code in SEASON_CODES
 }
-SEASON_CODES = list(SEASON_LABEL.keys())
 
 
 def canon_team(name: str) -> str:
@@ -221,11 +239,10 @@ def build_team_seasons(matches: pd.DataFrame) -> pd.DataFrame:
     return teams
 
 
-def build_players() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def build_players(current_season: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     boot = json.load(open(os.path.join(RAW, "fpl_bootstrap.json"), encoding="utf-8"))
     teams = {t["id"]: t for t in boot["teams"]}
     positions = {t["id"]: t["singular_name_short"] for t in boot["element_types"]}
-    current_season = "2026/27"
 
     hist_frames = []
     season_frames = []
@@ -310,7 +327,7 @@ def build_players() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         if el.get("birth_date"):
             try:
                 bd = pd.to_datetime(el["birth_date"])
-                age = round((pd.Timestamp("2026-12-25") - bd).days / 365.25, 1)
+                age = round((pd.Timestamp.today().normalize() - bd).days / 365.25, 1)
             except Exception:  # noqa: BLE001
                 age = None
         mins = el.get("minutes", 0) or 0
@@ -389,8 +406,8 @@ def _num(v, default=0.0) -> float:
         return default
 
 
-def build_team_style(matches: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame:
-    cur = matches[matches["season"] == "2026/27"]
+def build_team_style(matches: pd.DataFrame, teams: pd.DataFrame, season: str) -> pd.DataFrame:
+    cur = matches[matches["season"] == season]
     rows = []
     for team, g in cur.groupby("home_team"):
         home = g
@@ -410,7 +427,7 @@ def build_team_style(matches: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame
         opp_shots = all_m["_sa"].sum()
         rows.append({
             "team": team,
-            "season": "2026/27",
+            "season": season,
             "played": len(all_m),
             "goals_for_pg": all_m["_gf"].sum() / n,
             "goals_against_pg": all_m["_ga"].sum() / n,
@@ -433,8 +450,9 @@ def build_team_style(matches: pd.DataFrame, teams: pd.DataFrame) -> pd.DataFrame
 def main() -> None:
     matches = build_matches()
     teams = build_team_seasons(matches)
-    build_players()
-    build_team_style(matches, teams)
+    current = str(matches["season"].max())
+    build_players(current)
+    build_team_style(matches, teams, current)
     print("processed data written to", OUT)
 
 

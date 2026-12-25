@@ -20,7 +20,7 @@ from .services.features import POSITION_LABELS
 
 app = FastAPI(
     title="足球教练智能助教 Agent API",
-    description="英超 2026/27 赛季数据驱动的赛前分析、阵容排布与战术模拟",
+    description=f"英超 {data_store.CURRENT_SEASON} 赛季数据驱动的赛前分析、阵容排布与战术模拟",
     version="1.0.0",
 )
 app.add_middleware(
@@ -48,7 +48,7 @@ def health() -> dict:
         "season": data_store.CURRENT_SEASON,
         "matches_loaded": int(len(m)),
         "players_loaded": int(len(data_store.players())),
-        "last_match_date": str(m[m["season"] == data_store.CURRENT_SEASON]["date"].max().date()),
+        "last_match_date": data_store.last_match_date(),
     }
 
 

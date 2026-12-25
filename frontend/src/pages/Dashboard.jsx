@@ -82,7 +82,7 @@ export default function Dashboard({ team }) {
 
       <div className="grid" style={{ gridTemplateColumns: '1.35fr 1fr', marginBottom: 16 }}>
         <div className="card">
-          <div className="card-title">英超积分榜 <span className="sub">2026/27 · 前 10 名</span></div>
+          <div className="card-title">英超积分榜 <span className="sub">{data.season} · 前 10 名</span></div>
           <table className="table">
             <thead>
               <tr><th>#</th><th>球队</th><th className="num">场</th><th className="num">胜</th><th className="num">平</th><th className="num">负</th><th className="num">进/失</th><th className="num">净胜</th><th className="num">积分</th></tr>

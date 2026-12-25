@@ -35,6 +35,12 @@ MODELS = os.path.join(ROOT, "models")
 os.makedirs(MODELS, exist_ok=True)
 
 
+def current_season() -> str:
+    """Newest season in the processed matches; used as the held-out test split."""
+    m = pd.read_csv(os.path.join(PROC, "matches.csv"), usecols=["season"])
+    return str(m["season"].max())
+
+
 def age_at(season: str, birth: str | None) -> float:
     if not birth:
         return 26.0
@@ -51,7 +57,16 @@ def build_pairs() -> pd.DataFrame:
     players = pd.read_csv(os.path.join(PROC, "players.csv"))[["player_id", "position", "birth_date"]]
     df = seasons.merge(players, left_on="element", right_on="player_id", how="left")
     rows = []
-    for prev, nxt in [("2022/23", "2023/24"), ("2023/24", "2024/25"), ("2024/25", "2025/26")]:
+    match_seasons = set(pd.read_csv(os.path.join(PROC, "matches.csv"), usecols=["season"])["season"])
+    held_out = current_season()
+    labels = sorted(
+        s for s in {str(x) for x in df["season"].dropna().unique()}
+        if s in match_seasons and s != held_out
+    )
+    # 2021/22 is kept out of the training pairs (feature coverage for that
+    # season is thin); pairs start from the second available season.
+    transitions = list(zip(labels[1:], labels[2:]))
+    for prev, nxt in transitions:
         a = df[df["season"] == prev]
         b = df[df["season"] == nxt]
         m = a.merge(b, on="element", suffixes=("", "_next"))
@@ -114,7 +129,7 @@ def train_potential() -> dict:
         "transitions": transitions,
         "metrics": metrics,
         "trained_at": pd.Timestamp.now().isoformat(),
-        "notes": "Training pairs cover players still registered in the 2026/27 FPL player pool.",
+        "notes": f"Training pairs cover players still registered in the {current_season()} FPL player pool.",
     }
     json.dump(meta, open(os.path.join(MODELS, "potential_meta.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
@@ -129,8 +144,9 @@ def train_match_model() -> dict:
     matches = pd.read_csv(os.path.join(PROC, "matches.csv"), parse_dates=["date"])
     df = build_match_dataset(matches)
     df["label"] = df["result"].map({"H": 0, "D": 1, "A": 2})
-    train = df[df["season"] != "2026/27"]
-    test = df[df["season"] == "2026/27"]
+    held_out = current_season()
+    train = df[df["season"] != held_out]
+    test = df[df["season"] == held_out]
     Xtr, ytr = train[MATCH_FEATURES], train["label"]
     Xte, yte = test[MATCH_FEATURES], test["label"]
     params = dict(
@@ -144,7 +160,7 @@ def train_match_model() -> dict:
     pred = proba.argmax(axis=1)
     odds = test[["implied_home", "implied_draw", "implied_away"]].to_numpy(dtype=float)
     metrics = {
-        "test_season": "2026/27",
+        "test_season": held_out,
         "test_n": int(len(test)),
         "train_n": int(len(train)),
         "accuracy": round(float(accuracy_score(yte, pred)), 3),
@@ -182,9 +198,10 @@ def train_goal_models() -> dict:
 
     matches = pd.read_csv(os.path.join(PROC, "matches.csv"), parse_dates=["date"])
     df = build_match_dataset(matches)
-    train = df[df["season"] != "2026/27"]
-    test = df[df["season"] == "2026/27"]
-    metrics = {"test_season": "2026/27", "test_n": int(len(test)), "train_n": int(len(train))}
+    held_out = current_season()
+    train = df[df["season"] != held_out]
+    test = df[df["season"] == held_out]
+    metrics = {"test_season": held_out, "test_n": int(len(test)), "train_n": int(len(train))}
     models = {}
     for side, target in [("home", "home_goals"), ("away", "away_goals")]:
         pipe = make_pipeline(StandardScaler(), PoissonRegressor(alpha=0.05, max_iter=2000))

@@ -65,6 +65,6 @@
     "odds_baseline_accuracy": 0.475,
     "home_win_rate_test": 0.431
   },
-  "trained_at": "2026-12-25T20:07:11.474600",
+  "trained_at": "2026-12-25T23:59:47.870409",
   "notes": "Features are computed from matches strictly before kick-off (no odds used)."
 }

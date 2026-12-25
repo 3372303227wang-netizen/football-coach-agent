@@ -1,0 +1,82 @@
+name: Update data and deploy site
+
+# 每周二 12:00（北京时间，UTC+8）= 每周二 04:00 UTC
+on:
+  schedule:
+    - cron: "0 4 * * 2"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Download latest data
+        run: python scripts/download_data.py
+
+      - name: Build processed datasets
+        run: python scripts/build_data.py
+
+      - name: Train models
+        run: python scripts/train_models.py
+
+      - name: Export static data.json
+        run: |
+          python scripts/export_static.py
+          cp docs/static_site/data.json frontend/public/data.json
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build pure-static frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build:static
+
+      - name: Commit refreshed data and site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/processed models docs/static_site frontend/public/data.json
+          if git diff --cached --quiet; then
+            echo "No data changes to commit."
+          else
+            git commit -m "chore: weekly data update ($(date -u +%Y-%m-%d))"
+            git push
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/static_site
+
+  deploy:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

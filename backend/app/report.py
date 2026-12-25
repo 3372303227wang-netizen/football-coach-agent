@@ -175,14 +175,17 @@ def _on_page(canvas, doc) -> None:
     canvas.drawString(15 * mm, h - 8 * mm, "足球教练智能助教 · 赛前战术手册")
     canvas.setFont(_FONT, 8)
     canvas.setFillColor(colors.HexColor("#CBD5E1"))
-    canvas.drawRightString(w - 15 * mm, h - 8 * mm, "Premier League 2026/27 · AI 辅助分析")
+    canvas.drawRightString(w - 15 * mm, h - 8 * mm, f"Premier League {data_store.CURRENT_SEASON} · AI 辅助分析")
     # footer
     canvas.setStrokeColor(colors.HexColor("#CBD5E1"))
     canvas.setLineWidth(0.5)
     canvas.line(15 * mm, 13 * mm, w - 15 * mm, 13 * mm)
     canvas.setFillColor(GREY)
     canvas.setFont(_FONT, 7.5)
-    canvas.drawString(15 * mm, 9 * mm, "数据来源：FPL 官方 API · 2026/27 赛季（截至 2026-12-21）")
+    canvas.drawString(
+        15 * mm, 9 * mm,
+        f"数据来源：FPL 官方 API · {data_store.CURRENT_SEASON} 赛季（截至 {data_store.last_match_date()}）",
+    )
     canvas.drawRightString(w - 15 * mm, 9 * mm, f"第 {doc.page} 页")
     canvas.restoreState()
 

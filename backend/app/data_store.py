@@ -16,7 +16,19 @@ DATA_DIR = os.path.join(ROOT, "data", "processed")
 MODELS_DIR = os.path.join(ROOT, "models")
 OUTPUT_DIR = os.path.join(ROOT, "outputs")
 
-CURRENT_SEASON = "2026/27"
+def _latest_season() -> str:
+    """Newest season present in the processed matches (rolls over with the data)."""
+    m = pd.read_csv(os.path.join(DATA_DIR, "matches.csv"), usecols=["season"])
+    return str(m["season"].max())
+
+
+CURRENT_SEASON = _latest_season()
+
+
+def last_match_date() -> str:
+    m = matches()
+    cur = m[m["season"] == CURRENT_SEASON]
+    return str(cur["date"].max().date())
 
 
 @lru_cache(maxsize=1)
