@@ -69,6 +69,6 @@
     "y_mean": 87.6,
     "target_transform": "log1p"
   },
-  "trained_at": "2026-12-25T23:59:45.088003",
+  "trained_at": "2026-12-26T00:01:54.355780",
   "notes": "Training pairs cover players still registered in the 2026/27 FPL player pool."
 }

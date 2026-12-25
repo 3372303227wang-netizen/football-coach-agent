@@ -77,6 +77,7 @@ football-coach-agent/
 - **球员数据**：FPL（Fantasy Premier League）bootstrap 与球员历史，当前 686 名球员，含身价、积分、进球、助攻、xG/xA、出场时间、伤停状态等。
 - **赛程**：FPL fixtures 全量 380 场，其中 220 场未赛（含第 17 轮起），用于「下一轮赛程预测」。
 - **当前数据截止**：2026-12-21（2026/27 赛季第 16 轮）。
+- **自动更新**：`.github/workflows/update-data.yml` 每周二 12:00（北京时间，UTC 04:00）自动重新下载数据、重建特征、重训模型、导出 `data.json`、构建静态站并部署到 GitHub Pages，同时把刷新后的数据提交回仓库；也可以在 Actions 页面手动点 **Run workflow** 触发。
 
 ## 模型与方法
 
@@ -199,6 +200,6 @@ npx vite preview --outDir ../docs/static_site --port 4180
 
 ## 说明与限制
 
-- 数据为公开数据快照（截至 2026-12-21），不是实时数据；要更新可重新运行 `scripts/download_data.py`、`build_data.py`、`train_models.py`。
+- 数据为公开数据快照（截至 2026-12-21），不是实时数据；每周二 12:00（北京时间）由 GitHub Actions 自动更新（见 `.github/workflows/update-data.yml`），也可以在 Actions 里手动触发。本地更新可依次运行 `scripts/download_data.py`、`build_data.py`、`train_models.py`、`export_static.py`，再把 `docs/static_site/data.json` 复制到 `frontend/public/data.json` 后执行 `npm run build:static`。
 - 模拟与 MCTS 基于历史统计模型，结果用于决策参考而非确定性预测；阵容评分与适配度为启发式加权。
 - 赔率、xG 等字段来自公开数据源，可能存在缺失；缺失时模型使用联赛均值/滚动均值回退。

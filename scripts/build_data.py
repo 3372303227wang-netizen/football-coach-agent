@@ -239,7 +239,7 @@ def build_team_seasons(matches: pd.DataFrame) -> pd.DataFrame:
     return teams
 
 
-def build_players(current_season: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def build_players(current_season: str, as_of: pd.Timestamp | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     boot = json.load(open(os.path.join(RAW, "fpl_bootstrap.json"), encoding="utf-8"))
     teams = {t["id"]: t for t in boot["teams"]}
     positions = {t["id"]: t["singular_name_short"] for t in boot["element_types"]}
@@ -327,7 +327,8 @@ def build_players(current_season: str) -> tuple[pd.DataFrame, pd.DataFrame, pd.D
         if el.get("birth_date"):
             try:
                 bd = pd.to_datetime(el["birth_date"])
-                age = round((pd.Timestamp.today().normalize() - bd).days / 365.25, 1)
+                ref = as_of or pd.Timestamp.today().normalize()
+                age = round((ref - bd).days / 365.25, 1)
             except Exception:  # noqa: BLE001
                 age = None
         mins = el.get("minutes", 0) or 0
@@ -451,7 +452,7 @@ def main() -> None:
     matches = build_matches()
     teams = build_team_seasons(matches)
     current = str(matches["season"].max())
-    build_players(current)
+    build_players(current, matches["date"].max())
     build_team_style(matches, teams, current)
     print("processed data written to", OUT)
 
