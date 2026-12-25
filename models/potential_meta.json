@@ -1,0 +1,74 @@
+{
+  "model": "potential",
+  "target": "next_season_total_points",
+  "target_transform": "log1p",
+  "blend_weights": {
+    "xgboost": 0.6,
+    "previous_points": 0.4
+  },
+  "features": [
+    "age",
+    "cost",
+    "total_points",
+    "points_p90",
+    "minutes_share",
+    "starts_share",
+    "goals_p90",
+    "assists_p90",
+    "xg_p90",
+    "xa_p90",
+    "xgi_p90",
+    "xgc_p90",
+    "bonus_p90",
+    "bps_p90",
+    "saves_p90",
+    "tackles_p90",
+    "recoveries_p90",
+    "dc_p90",
+    "cbi_p90",
+    "cs_p90",
+    "gc_p90",
+    "yellow_p90",
+    "red_p90",
+    "is_GKP",
+    "is_DEF",
+    "is_MID",
+    "is_FWD"
+  ],
+  "params": {
+    "n_estimators": 300,
+    "max_depth": 2,
+    "learning_rate": 0.03,
+    "subsample": 0.9,
+    "colsample_bytree": 0.8,
+    "reg_lambda": 2.0,
+    "min_child_weight": 5,
+    "objective": "reg:squarederror",
+    "random_state": 42,
+    "n_jobs": 4
+  },
+  "train_rows": 546,
+  "transitions": [
+    "2022/23->2023/24",
+    "2023/24->2024/25",
+    "2024/25->2025/26"
+  ],
+  "metrics": {
+    "test_transition": "2024/25->2025/26",
+    "test_n": 222,
+    "train_n": 324,
+    "mae": 41.03,
+    "rmse": 50.69,
+    "spearman": 0.331,
+    "blend_weights": {
+      "xgboost": 0.6,
+      "previous_points": 0.4
+    },
+    "baseline_prev_points_mae": 42.8,
+    "baseline_prev_points_spearman": 0.338,
+    "y_mean": 87.6,
+    "target_transform": "log1p"
+  },
+  "trained_at": "2026-12-25T20:07:09.013996",
+  "notes": "Training pairs cover players still registered in the 2026/27 FPL player pool."
+}
