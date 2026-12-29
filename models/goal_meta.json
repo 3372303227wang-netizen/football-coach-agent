@@ -41,14 +41,14 @@
   ],
   "metrics": {
     "test_season": "2026/27",
-    "test_n": 160,
+    "test_n": 170,
     "train_n": 1900,
-    "home_mae": 1.021,
-    "home_mean_pred": 1.59,
-    "home_mean_actual": 1.58,
-    "away_mae": 0.883,
-    "away_mean_pred": 1.31,
+    "home_mae": 0.993,
+    "home_mean_pred": 1.58,
+    "home_mean_actual": 1.54,
+    "away_mae": 0.9,
+    "away_mean_pred": 1.34,
     "away_mean_actual": 1.25
   },
-  "trained_at": "2026-12-25T16:03:36.569660"
+  "trained_at": "2026-12-29T05:40:17.545685"
 }

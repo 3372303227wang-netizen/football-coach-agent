@@ -53,18 +53,18 @@
     "n_jobs": 4,
     "eval_metric": "mlogloss"
   },
-  "train_rows": 2060,
+  "train_rows": 2070,
   "metrics": {
     "test_season": "2026/27",
-    "test_n": 160,
+    "test_n": 170,
     "train_n": 1900,
-    "accuracy": 0.456,
-    "log_loss": 1.081,
-    "brier": 0.2156,
-    "odds_baseline_log_loss": 1.031,
-    "odds_baseline_accuracy": 0.475,
-    "home_win_rate_test": 0.431
+    "accuracy": 0.453,
+    "log_loss": 1.082,
+    "brier": 0.216,
+    "odds_baseline_log_loss": 1.033,
+    "odds_baseline_accuracy": 0.482,
+    "home_win_rate_test": 0.424
   },
-  "trained_at": "2026-12-25T16:03:35.798231",
+  "trained_at": "2026-12-29T05:40:16.598042",
   "notes": "Features are computed from matches strictly before kick-off (no odds used)."
 }
